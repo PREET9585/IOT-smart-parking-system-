@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Smart Parking System</title>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #1a202c;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .header {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 42px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 18px;
+      color: #718096;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 968px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .parking-area {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .parking-area h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 24px;
+    }
+
+    .parking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+    }
+
+    .parking-slot {
+      background: #f7fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .parking-slot:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .parking-slot.available {
+      background: #c6f6d5;
+      border-color: #48bb78;
+    }
+
+    .parking-slot.occupied {
+      background: #fed7d7;
+      border-color: #f56565;
+      cursor: not-allowed;
+    }
+
+    .parking-slot.occupied:hover {
+      transform: none;
+    }
+
+    .slot-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    .slot-number {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .slot-status {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .slot-status.available {
+      color: #22543d;
+    }
+
+    .slot-status.occupied {
+      color: #742a2a;
+    }
+
+    .sensor-indicator {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .sensor-indicator.active {
+      background: #48bb78;
+      box-shadow: 0 0 8px #48bb78;
+    }
+
+    .sensor-indicator.inactive {
+      background: #f56565;
+      box-shadow: 0 0 8px #f56565;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .booking-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-panel h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: #f56565;
+      color: #ffffff;
+      margin-top: 12px;
+    }
+
+    .btn-danger:hover {
+      background: #e53e3e;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(245, 101, 101, 0.3);
+    }
+
+    .bookings-list {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .bookings-list h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 24px;
+    }
+
+    .booking-item {
+      background: #f7fafc;
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .booking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .booking-slot {
+      font-size: 20px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .booking-details {
+      font-size: 14px;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .booking-details strong {
+      color: #2d3748;
+    }
+
+    .btn-release {
+      padding: 8px 16px;
+      background: #f56565;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-release:hover {
+      background: #e53e3e;
+      transform: translateY(-2px);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #718096;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 16px 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast.success {
+      border-left: 4px solid #48bb78;
+    }
+
+    .toast.error {
+      border-left: 4px solid #f56565;
+    }
+
+    .toast-icon {
+      font-size: 24px;
+    }
+
+    .toast-message {
+      font-size: 14px;
+      font-weight: 500;
+      color: #2d3748;
+    }
+
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #ffffff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .btn-primary.loading .loading-spinner {
+      display: block;
+    }
+
+    .btn-primary.loading .btn-text {
+      display: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <div class="header">
+    <h1 id="system-title">Smart Parking System</h1>
+    <p id="subtitle">IoT-Enabled Parking Management</p>
+   </div>
+   <div class="stats-container">
+    <div class="stat-card">
+     <div class="stat-number" id="total-slots">
+      12
+     </div>
+     <div class="stat-label">
+      Total Slots
+     </div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-number" id="available-slots">
+      12
+     </div>
+     <div class="stat-label">
+      Available
+     </div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-number" id="occupied-slots">
+      0
+     </div>
+     <div class="stat-label">
+      Occupied
+     </div>
+    </div>
+   </div>
+   <div class="content-grid">
+    <div class="parking-area">
+     <h2 id="parking-title">Available Parking Slots</h2>
+     <div class="parking-grid" id="parking-grid"></div>
+    </div>
+    <div class="booking-panel">
+     <h2 id="booking-title">Book Parking Slot</h2>
+     <form id="booking-form">
+      <div class="form-group"><label for="slot-select">Select Slot</label> <select id="slot-select" required> <option value="">Choose a slot...</option> </select>
+      </div>
+      <div class="form-group"><label for="vehicle-number">Vehicle Number</label> <input type="text" id="vehicle-number" placeholder="e.g., MH-01-AB-1234" required>
+      </div>
+      <div class="form-group"><label for="owner-name">Owner Name</label> <input type="text" id="owner-name" placeholder="Enter your name" required>
+      </div>
+      <div class="form-group"><label for="phone">Phone Number</label> <input type="tel" id="phone" placeholder="e.g., 9876543210" required>
+      </div><button type="submit" class="btn btn-primary" id="book-btn"> <span class="btn-text">Book Slot</span>
+       <div class="loading-spinner"></div></button>
+     </form>
+    </div>
+   </div>
+   <div class="bookings-list">
+    <h2>Current Bookings</h2>
+    <div id="bookings-container"></div>
+   </div>
+  </div>
+  <div class="toast" id="toast">
+   <div class="toast-icon"></div>
+   <div class="toast-message"></div>
+  </div>
+  <script>
+    const TOTAL_SLOTS = 12;
+    const SLOT_IDS = Array.from({ length: TOTAL_SLOTS }, (_, i) => `A${String(i + 1).padStart(2, '0')}`);
+    const STORAGE_KEY = 'smartParkingBookings';
+
+    let allBookings = [];
+
+    // Load bookings from localStorage
+    function loadBookings() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        allBookings = stored ? JSON.parse(stored) : [];
+        updateUI();
+      } catch (error) {
+        console.error('Error loading bookings:', error);
+        allBookings = [];
+      }
+    }
+
+    // Save bookings to localStorage
+    function saveBookings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allBookings));
+      } catch (error) {
+        console.error('Error saving bookings:', error);
+        showToast('Failed to save booking data', 'error');
+      }
+    }
+
+    // Initialize the application
+    function initializeApp() {
+      initializeParkingGrid();
+      loadBookings();
+      
+      document.getElementById('booking-form').addEventListener('submit', handleBooking);
+    }
+
+    // Create parking grid
+    function initializeParkingGrid() {
+      const grid = document.getElementById('parking-grid');
+      grid.innerHTML = '';
+
+      SLOT_IDS.forEach(slotId => {
+        const slot = document.createElement('div');
+        slot.className = 'parking-slot available';
+        slot.dataset.slotId = slotId;
+        slot.innerHTML = `
+          <div class="sensor-indicator active"></div>
+          <div class="slot-icon">🚗</div>
+          <div class="slot-number">${slotId}</div>
+          <div class="slot-status available">Available</div>
+        `;
+        
+        slot.addEventListener('click', () => {
+          if (slot.classList.contains('available')) {
+            document.getElementById('slot-select').value = slotId;
+          }
+        });
+
+        grid.appendChild(slot);
+      });
+    }
+
+    // Update parking grid based on bookings
+    function updateParkingGrid() {
+      const bookedSlots = new Set(allBookings.map(b => b.slot_id));
+
+      SLOT_IDS.forEach(slotId => {
+        const slot = document.querySelector(`[data-slot-id="${slotId}"]`);
+        if (!slot) return;
+
+        if (bookedSlots.has(slotId)) {
+          slot.className = 'parking-slot occupied';
+          slot.querySelector('.slot-icon').textContent = '🚙';
+          slot.querySelector('.slot-status').textContent = 'Occupied';
+          slot.querySelector('.slot-status').className = 'slot-status occupied';
+          slot.querySelector('.sensor-indicator').className = 'sensor-indicator inactive';
+        } else {
+          slot.className = 'parking-slot available';
+          slot.querySelector('.slot-icon').textContent = '🚗';
+          slot.querySelector('.slot-status').textContent = 'Available';
+          slot.querySelector('.slot-status').className = 'slot-status available';
+          slot.querySelector('.sensor-indicator').className = 'sensor-indicator active';
+        }
+      });
+    }
+
+    // Update statistics
+    function updateStats() {
+      const occupied = allBookings.length;
+      const available = TOTAL_SLOTS - occupied;
+
+      document.getElementById('total-slots').textContent = TOTAL_SLOTS;
+      document.getElementById('available-slots').textContent = available;
+      document.getElementById('occupied-slots').textContent = occupied;
+    }
+
+    // Update slot dropdown
+    function updateSlotSelect() {
+      const select = document.getElementById('slot-select');
+      const bookedSlots = new Set(allBookings.map(b => b.slot_id));
+      
+      select.innerHTML = '<option value="">Choose a slot...</option>';
+      
+      SLOT_IDS.forEach(slotId => {
+        if (!bookedSlots.has(slotId)) {
+          const option = document.createElement('option');
+          option.value = slotId;
+          option.textContent = `Slot ${slotId}`;
+          select.appendChild(option);
+        }
+      });
+    }
+
+    // Update bookings list
+    function updateBookingsList() {
+      const container = document.getElementById('bookings-container');
+      
+      if (allBookings.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>No active bookings</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = allBookings.map((booking, index) => `
+        <div class="booking-item">
+          <div class="booking-header">
+            <div class="booking-slot">Slot ${booking.slot_id}</div>
+            <button class="btn-release" onclick="releaseSlot(${index})">Release</button>
+          </div>
+          <div class="booking-details">
+            <strong>Vehicle:</strong> ${booking.vehicle_number}<br>
+            <strong>Owner:</strong> ${booking.owner_name}<br>
+            <strong>Phone:</strong> ${booking.phone}<br>
+            <strong>Booked:</strong> ${new Date(booking.booking_time).toLocaleString()}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Update all UI components
+    function updateUI() {
+      updateParkingGrid();
+      updateStats();
+      updateBookingsList();
+      updateSlotSelect();
+    }
+
+    // Handle booking form submission
+    function handleBooking(e) {
+      e.preventDefault();
+
+      const bookBtn = document.getElementById('book-btn');
+      bookBtn.classList.add('loading');
+      bookBtn.disabled = true;
+
+      // Simulate processing time
+      setTimeout(() => {
+        const slotId = document.getElementById('slot-select').value;
+        const vehicleNumber = document.getElementById('vehicle-number').value.trim().toUpperCase();
+        const ownerName = document.getElementById('owner-name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        // Check if slot is already booked
+        if (allBookings.some(b => b.slot_id === slotId)) {
+          showToast('This slot is already occupied!', 'error');
+          bookBtn.classList.remove('loading');
+          bookBtn.disabled = false;
+          return;
+        }
+
+        // Create booking
+        const bookingData = {
+          id: Date.now().toString(),
+          slot_id: slotId,
+          vehicle_number: vehicleNumber,
+          owner_name: ownerName,
+          phone: phone,
+          booking_time: new Date().toISOString(),
+          status: "active"
+        };
+
+        allBookings.push(bookingData);
+        saveBookings();
+        updateUI();
+
+        showToast(`Slot ${slotId} booked successfully!`, 'success');
+        document.getElementById('booking-form').reset();
+
+        bookBtn.classList.remove('loading');
+        bookBtn.disabled = false;
+      }, 500);
+    }
+
+    // Release a parking slot
+    function releaseSlot(index) {
+      const booking = allBookings[index];
+      if (!booking) return;
+
+      allBookings.splice(index, 1);
+      saveBookings();
+      updateUI();
+
+      showToast(`Slot ${booking.slot_id} released successfully!`, 'success');
+    }
+
+    // Show toast notification
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      const icon = toast.querySelector('.toast-icon');
+      const messageEl = toast.querySelector('.toast-message');
+
+      icon.textContent = type === 'success' ? '✓' : '✕';
+      messageEl.textContent = message;
+      toast.className = `toast ${type} show`;
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Initialize on page load
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b94459ab25b3e1c',t:'MTc2NzYyOTcwMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
